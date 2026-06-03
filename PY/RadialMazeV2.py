@@ -274,6 +274,9 @@ class PreProcessor(Epoch):
             color = 'grey' if hasattr(poke, 'lockout') and poke.lockout else 'magenta'
             plt.errorbar(self.x, 0 if poke.is_home else poke.well, fmt = marker, color = color)
             self.x += 1
+        if self.x > self.X:
+            self.X = self.x + 10
+            self._set_xaxis_lims()
         #self.fig.canvas.draw()
         #self.fig.canvas.flush_events()
     
@@ -374,6 +377,9 @@ class PreProcessor(Epoch):
             Poke.current.end = t
         
     def close(self, t):
+        if self.complete:
+            return
+        self.complete = True
         if Trial.current: 
             Trial.current._on_load()
             if Trial.current.end == None != t:
@@ -384,9 +390,11 @@ class PreProcessor(Epoch):
         self.update_plot()
         if self.plot and self.active:
             plt.suptitle(ssi.logger.filename[:-4].replace('_', ' ') + ": Complete")
+        self.plot = False
         self.active = False
-        if not self.plot:
-            self.raster_plot()
+        if self.fig:
+            plt.close(self.fig)
+        self.raster_plot()
 
 class RadialMaze(FileDrivenMaze):
     def __init__(self, filepath):
@@ -407,7 +415,7 @@ class RadialMaze(FileDrivenMaze):
         self.arms = self.possible_goal_count
         self.phase = phases.start
         self.successful_epoch = False
-        self.timeout_grace_period = 10
+        self.timeout_grace_period = 0
         self.end_epoch_next_home = False
         self.reward_error = False
         
@@ -445,8 +453,10 @@ class RadialMaze(FileDrivenMaze):
     def ready(self, t):
         """Do things which should only happen after the pumps have finished re-priming"""
         # Start the Epoch Timer in StateScript
+        self.phase = phases.home
         self.home.activate(bool(self.cues))
         self.start_time = time.time()
+        ssi.set_var('lastWell', 0)
         wells.forbid_simultaneous_rewards()
         ssi.disp(f'maze initialization completed at {ssi.get_timestamp()} [backup epoch timer started]')
         ssi.disp(f'Training Plan Index: {self.training_plan_index}')

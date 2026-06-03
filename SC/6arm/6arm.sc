@@ -94,9 +94,9 @@ function 6
 	disp('STOP')
 end;
 
-% ping python every 5 minutes to check if the epoch timed out
+% ping python every 1 minute to check if the epoch timed out
 function 7
-	while port < 100 do every 300000
+	while port < 100 do every 60000
 		disp('PING')
 	end
 end;
