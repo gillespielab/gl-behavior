@@ -34,6 +34,12 @@ class phases:
     lockout = 2
     end = 3
 
+"""
+Epoch Timeline Tracking
+"""
+
+epoch_timeline = {'start': None, 'transition': None, 'end': None}
+
 
 """
 Open the Log
@@ -395,6 +401,12 @@ class PreProcessor(Epoch):
         if self.fig:
             plt.close(self.fig)
         self.raster_plot()
+        timeline_text = (
+            f"Start: {epoch_timeline['start']}   "
+            f"Transition: {epoch_timeline['transition']}   "
+            f"End: {epoch_timeline['end']}"
+        )
+        plt.figtext(0.5, 0.01, timeline_text, ha='center', fontsize=8, wrap=True)
 
 class RadialMaze(FileDrivenMaze):
     def __init__(self, filepath):
@@ -456,6 +468,8 @@ class RadialMaze(FileDrivenMaze):
         self.phase = phases.home
         self.home.activate(bool(self.cues))
         self.start_time = time.time()
+        if epoch_timeline['start'] is None:
+            epoch_timeline['start'] = ssi.get_timestamp('%H:%M:%S')
         ssi.set_var('lastWell', 0)
         wells.forbid_simultaneous_rewards()
         ssi.disp(f'maze initialization completed at {ssi.get_timestamp()} [backup epoch timer started]')
@@ -627,6 +641,7 @@ class RadialMaze(FileDrivenMaze):
             self.epoch_count += 1
             if self.epoch_count < self.epoch_progression:
                 ssi.disp(f'Starting epoch {self.epoch_count + 1} of {self.epoch_progression}...')
+                epoch_timeline['transition'] = ssi.get_timestamp('%H:%M:%S')
                 ssi.logger.add_line_break()
                 ssi.close_log()
                 self.pre_processor.close(t)
@@ -641,6 +656,7 @@ class RadialMaze(FileDrivenMaze):
                 maze.ready(t)
             else:
                 ssi.disp(f'All {self.epoch_progression} epochs complete. Session ended.')
+                epoch_timeline['end'] = ssi.get_timestamp('%H:%M:%S')
                 ssi.close_log()
                 self.pre_processor.close(t)
     
