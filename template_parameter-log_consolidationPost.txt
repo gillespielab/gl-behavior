@@ -1,0 +1,13 @@
+Version 3
+
+Current State:
+arm visits (rewarded): [6,9,11,13,27,6]
+arm visits (total): [10,18,18,22,30,9]
+arm visits (weighted): [0.168,0.239,0.144,0.376,0.244,0.007]
+goal selections:  [2,3,6,5,5,2]
+goal sequence: [4]
+arm selection parameters (alpha, beta, gamma, delta): (0.5, -1.0, 0.7, 0.02)
+last goal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+Training Plan: (numgoals, outreps, locktime, arm selection mode, cues, forageassist, epoch end criteria, success threshold, timeout successful epochs, max epochs)
+1 15 5 0 6 0 (1,15) 0 45 -2 -4
